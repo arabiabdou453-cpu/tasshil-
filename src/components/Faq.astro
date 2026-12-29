@@ -1,0 +1,76 @@
+---
+interface Props {
+  title: string;
+  items: { q: string; a: string }[];
+}
+const { title, items } = Astro.props;
+---
+
+<section class="section">
+  <div class="wrap grid">
+    <h2>{title}</h2>
+    <div>
+      {
+        items.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 28px 64px;
+  }
+  details {
+    border-top: 2px solid var(--navy);
+  }
+  details:last-child {
+    border-bottom: 2px solid var(--navy);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 68px;
+    padding-block: 14px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '';
+    flex: none;
+    width: 11px;
+    height: 11px;
+    margin-inline-end: 6px;
+    border: solid var(--violet);
+    border-width: 0 3px 3px 0;
+    transform: translateY(-3px) rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+  details[open] summary::after {
+    transform: translateY(3px) rotate(225deg);
+  }
+  details p {
+    padding-bottom: 24px;
+    max-width: 38em;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr 1.7fr;
+    }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import { useText, type Lang } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang).method;
+---
+
+<section class="section" id="methode">
+  <div class="wrap">
+    <h2>{t.title}</h2>
+    <ol>
+      {
+        t.steps.map((step) => (
+          <li>
+            <h3>{step.name}</h3>
+            <p>{step.text}</p>
+            <p class="gives">
+              <span>{t.receive}</span>
+              <b>{step.gives}</b>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  h2 {
+    max-width: 14em;
+  }
+  ol {
+    display: grid;
+    gap: 30px;
+    margin-top: 36px;
+  }
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-inline-start: 38px;
+  }
+  /* The two dots of the logo mark each step, and a line joins them. */
+  li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 8px;
+    width: 26px;
+    height: 14px;
+    background: var(--violet);
+    clip-path: polygon(0 50%, 27% 0, 50% 43%, 73% 0, 100% 50%, 73% 100%, 50% 57%, 27% 100%);
+  }
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 12px;
+    top: 15px;
+    width: 2px;
+    height: calc(100% + 30px);
+    background: var(--violet);
+  }
+  li > p {
+    color: var(--ink-soft);
+  }
+  li > .gives {
+    margin-top: 6px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--sky);
+    color: var(--navy);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .gives span {
+    display: block;
+    font-size: 0.8125rem;
+    color: #46506a;
+  }
+  .gives b {
+    font-weight: 600;
+  }
+  @media (min-width: 960px) {
+    ol {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px;
+      margin-top: 64px;
+    }
+    li {
+      padding: 30px 0 0;
+    }
+    li::before {
+      top: -7px;
+    }
+    li:not(:last-child)::after,
+    li:last-child::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: -1px;
+      width: auto;
+      height: 2px;
+      background: var(--violet);
+    }
+    li > .gives {
+      margin-top: auto;
+    }
+  }
+</style>

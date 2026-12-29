@@ -1,0 +1,84 @@
+---
+import Button from '../../../components/Button.astro';
+import IconList from '../../../components/IconList.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Screens from '../../../components/Screens.astro';
+import { href, langPaths, useText, type Lang } from '../../../i18n';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const { work: t, common } = useText(lang);
+---
+
+<Base lang={lang} route="work" title={t.title} description={t.description} noClosing>
+  <PageHero title={t.h1} intro={t.intro}>
+    <dl>
+      {
+        t.facts.map((fact) => (
+          <div>
+            <dt>{fact.name}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </PageHero>
+
+  <Screens lang={lang} title={t.decisions} items={t.items} />
+
+  <section class="section on-violet">
+    <div class="wrap">
+      <h2 class="choices">{t.choices.title}</h2>
+      <IconList items={t.choices.items} />
+    </div>
+  </section>
+
+  <section class="section on-mint">
+    <div class="wrap next">
+      <h2>{t.similar}</h2>
+      <div>
+        <Button look="navy" href={href(lang, 'contact')}>{common.project}</Button>
+        <Button look="outline" href={href(lang, 'dentilo')}>{t.dentist}</Button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 0 40px;
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  dl div {
+    padding-block: 14px;
+    border-top: 2px solid var(--navy);
+  }
+  dt {
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  dd {
+    font-weight: 600;
+  }
+  .choices {
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px 64px;
+  }
+  .next h2 {
+    flex: 1 1 360px;
+  }
+  .next div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

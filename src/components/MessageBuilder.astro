@@ -1,0 +1,182 @@
+---
+/**
+ * Writes the visitor's WhatsApp message from a few choices.
+ * Nothing is sent or stored here: the button opens WhatsApp with the text.
+ */
+import { useText, whatsappLink, type Lang } from '../i18n';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+  /** Ask only for the trade, or also for the need and the current tool. */
+  full?: boolean;
+}
+const { lang, full = false } = Astro.props;
+const t = useText(lang).builder;
+const trades = full ? [t.dentist, ...t.trades] : t.trades;
+const first = `${t.greeting}${trades[0]!.says}${t.ending}`;
+---
+
+<form
+  class="builder"
+  data-greeting={t.greeting}
+  data-ending={t.ending}
+  data-need-intro={t.needIntro}
+  data-today-intro={t.todayIntro}
+  data-separator={t.separator}
+>
+  <div class="choices">
+    <slot />
+    <fieldset>
+      <legend class:list={{ 'sr-only': !full }}>{t.trade}</legend>
+      <div class="chips">
+        {
+          trades.map((trade, i) => (
+            <label>
+              <input type="radio" name="trade" value={trade.says} checked={i === 0} />
+              <span>{trade.label}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    {
+      full && (
+        <>
+          <fieldset>
+            <legend>{t.need}</legend>
+            <div class="chips">
+              {t.needs.map((need) => (
+                <label>
+                  <input type="checkbox" name="need" value={need.toLocaleLowerCase(lang)} />
+                  <span>{need}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{t.today}</legend>
+            <div class="chips">
+              {t.tools.map((tool) => (
+                <label>
+                  <input type="checkbox" name="tool" value={tool.says} />
+                  <span>{tool.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </>
+      )
+    }
+  </div>
+  <div class="result">
+    <span class="label">{t.message}</span>
+    <output class="text">{first}</output>
+    <Button class="send" look="navy" icon="chat" href={whatsappLink(first)}>{t.send}</Button>
+    {full && <p class="note">{t.note}</p>}
+  </div>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('.builder')) {
+    const text = form.querySelector<HTMLElement>('.text')!;
+    const send = form.querySelector<HTMLAnchorElement>('.send')!;
+    const { greeting, ending, needIntro, todayIntro, separator } = form.dataset as Record<string, string>;
+
+    const update = () => {
+      const data = new FormData(form);
+      const list = (name: string) => data.getAll(name).join(separator);
+      let message = `${greeting}${data.get('trade')}${ending}`;
+      if (data.has('need')) message += `${needIntro}${list('need')}.`;
+      if (data.has('tool')) message += `${todayIntro}${list('tool')}.`;
+      text.textContent = message;
+      const link = new URL(send.href);
+      link.searchParams.set('text', message);
+      send.href = link.href;
+    };
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    // The browser may restore earlier choices when the visitor comes back.
+    addEventListener('pageshow', update);
+  }
+</script>
+
+<style>
+  .builder {
+    display: grid;
+    align-items: center;
+    gap: 32px 64px;
+  }
+  .choices {
+    display: grid;
+    gap: 28px;
+    min-width: 0;
+  }
+  legend:not(.sr-only) {
+    margin-bottom: 12px;
+    padding: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  label {
+    position: relative;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 6px 18px;
+    border: 2px solid var(--navy);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  input:checked + span {
+    background: var(--navy);
+    color: var(--white);
+  }
+  input:focus-visible + span {
+    outline: 3px solid var(--violet);
+    outline-offset: 3px;
+  }
+  .result {
+    display: grid;
+    gap: 14px;
+    padding: clamp(20px, 2.4vw, 28px);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: 0 16px 40px rgb(41 43 58 / 0.12);
+  }
+  .label,
+  .note {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+  .text {
+    display: block;
+    min-height: 5em;
+    font-size: clamp(1.125rem, 1.6vw, 1.25rem);
+    font-weight: 500;
+    line-height: 1.55;
+  }
+  @media (min-width: 900px) {
+    .builder {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+</style>

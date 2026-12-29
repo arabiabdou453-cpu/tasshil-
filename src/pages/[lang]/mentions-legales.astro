@@ -1,0 +1,75 @@
+---
+import PageHero from '../../components/PageHero.astro';
+import { showDrafts } from '../../config/drafts';
+import { site } from '../../config/site';
+import { langPaths, useText, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const { legal: t, common } = useText(lang);
+const { company, registration, address, email, host } = site.legal;
+const rows = [
+  { name: t.labels.name, value: 'Tasshil' },
+  { name: t.labels.company, value: company },
+  { name: t.labels.registration, value: registration },
+  { name: t.labels.address, value: address },
+  { name: t.labels.email, value: email },
+  { name: t.labels.phone, value: site.phone.display },
+].filter((row) => row.value || showDrafts);
+---
+
+<Base lang={lang} route="legal" title={t.title} description={t.description} noClosing>
+  <PageHero title={t.h1} />
+  <div class="section wrap text">
+    <section>
+      <h2>{t.editor}</h2>
+      <dl>
+        {
+          rows.map(({ name, value }) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{value ? <bdi>{value}</bdi> : <span class="draft">{common.draft}</span>}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+    <section>
+      <h2>{t.host}</h2>
+      <p>{t.hostText}{' '}<bdi>{host}</bdi></p>
+    </section>
+    <section>
+      <h2>{t.content}</h2>
+      <p>{t.contentText}</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .text {
+    display: grid;
+    gap: 44px;
+  }
+  h2 {
+    margin-bottom: 12px;
+    font-size: 1.5rem;
+  }
+  p,
+  dl {
+    max-width: 42em;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 16px;
+    padding-block: 14px;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    color: var(--ink-muted);
+  }
+  .draft {
+    padding: 4px 10px;
+  }
+</style>

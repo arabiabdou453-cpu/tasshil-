@@ -1,0 +1,118 @@
+---
+import Button from '../../components/Button.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import IconList from '../../components/IconList.astro';
+import Method from '../../components/Method.astro';
+import PageHero from '../../components/PageHero.astro';
+import { href, langPaths, useText, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const { custom: t, common } = useText(lang);
+---
+
+<Base lang={lang} route="custom" title={t.title} description={t.description}>
+  <PageHero title={t.h1} intro={t.intro}>
+    <Button class="top-action" href={href(lang, 'contact')}>{common.project}</Button>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{t.fit.title}</h2>
+      <div class="fit">
+        <div class="yes">
+          <h3>{t.fit.yes.title}</h3>
+          <ul>
+            {t.fit.yes.items.map((item) => <li><Icon name="check" />{item}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h3>{t.fit.no.title}</h3>
+          <ul>
+            {t.fit.no.items.map((item) => <li><Icon name="arrow" />{item}</li>)}
+          </ul>
+        </div>
+      </div>
+      <p class="note">{t.fit.note}</p>
+    </div>
+  </section>
+
+  <section class="section on-violet">
+    <div class="wrap">
+      <h2 class="modules-title">{t.modules.title}</h2>
+      <IconList items={t.modules.items} />
+    </div>
+  </section>
+
+  <Method lang={lang} />
+
+  <section class="section on-mint">
+    <div class="wrap price">
+      <h2>{t.price.title}</h2>
+      <p>{t.price.text}</p>
+    </div>
+  </section>
+
+  <Faq title={common.faq} items={t.faq} />
+</Base>
+
+<style>
+  :global(.top-action) {
+    margin-top: 28px;
+  }
+  .fit {
+    display: grid;
+    gap: 20px;
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  .fit > div {
+    padding: clamp(22px, 3vw, 36px);
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--line);
+  }
+  .fit .yes {
+    border-color: var(--sky);
+    background: var(--sky);
+  }
+  .fit ul {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .fit li {
+    display: flex;
+    gap: 12px;
+  }
+  .fit li :global(svg) {
+    margin-top: 0.3em;
+    color: var(--violet);
+  }
+  [dir='rtl'] .fit div:not(.yes) li :global(svg) {
+    transform: scaleX(-1);
+  }
+  .note {
+    margin-top: 24px;
+    font-weight: 500;
+  }
+  .modules-title {
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+  .price {
+    display: grid;
+    gap: 18px 64px;
+  }
+  .price p {
+    max-width: 36em;
+    font-size: 1.1875rem;
+  }
+  @media (min-width: 900px) {
+    .fit {
+      grid-template-columns: 1fr 1fr;
+    }
+    .price {
+      grid-template-columns: 1fr 1.7fr;
+    }
+  }
+</style>

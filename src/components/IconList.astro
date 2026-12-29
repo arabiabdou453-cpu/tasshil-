@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  items: { icon: string; name: string; text: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ul class:list={{ thirds: items.length % 3 === 0 }}>
+  {
+    items.map((item) => (
+      <li>
+        <Icon name={item.icon} size={28} />
+        <h3>{item.name}</h3>
+        <p>{item.text}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: 32px 40px;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    gap: 4px 16px;
+  }
+  li > :global(svg) {
+    grid-row: span 2;
+    margin-top: 2px;
+  }
+  h3 {
+    font-size: 1.1875rem;
+  }
+  @media (min-width: 600px) {
+    ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 960px) {
+    ul {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .thirds {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

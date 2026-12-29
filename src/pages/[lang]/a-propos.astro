@@ -1,0 +1,49 @@
+---
+import PageHero from '../../components/PageHero.astro';
+import People from '../../components/People.astro';
+import { langPaths, useText, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang).about;
+---
+
+<Base lang={lang} route="about" title={t.title} description={t.description}>
+  <PageHero title={t.h1} intro={t.intro} />
+  <section class="section">
+    <div class="wrap">
+      <h2>{t.rules.title}</h2>
+      <ul>
+        {
+          t.rules.items.map((rule) => (
+            <li>
+              <h3>{rule.name}</h3>
+              <p>{rule.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+  <People lang={lang} title={t.team.title} />
+</Base>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 0 40px;
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  li {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding-block: 26px;
+    border-top: 2px solid var(--navy);
+  }
+  p {
+    color: var(--ink-soft);
+  }
+</style>

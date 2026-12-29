@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import ContactBar from '../components/ContactBar.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { showDrafts } from '../config/drafts';
+import { site } from '../config/site';
+import { direction, href, langs, useText, type Lang, type RouteName } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  route: RouteName;
+  title: string;
+  description: string;
+  /** WhatsApp text used by the contact buttons of this page. */
+  message?: string;
+  /** Hide the final call to action, for pages that already are one. */
+  noClosing?: boolean;
+}
+const { lang, route, title, description, noClosing = false } = Astro.props;
+const t = useText(lang);
+const contactBar = !['contact', 'legal', 'privacy'].includes(route);
+const message = Astro.props.message ?? t.common.message;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(href(lang, route));
+const image = absolute(`/og-${lang}.png`);
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Tasshil',
+  alternateName: 'تسهيل',
+  url: absolute(href(lang, 'home')),
+  logo: absolute('/favicon.svg'),
+  telephone: site.phone.e164,
+  areaServed: 'DZ',
+  sameAs: [site.instagram.url],
+};
+---
+
+<!doctype html>
+<html lang={lang} dir={direction(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {showDrafts && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {langs.map((code) => <link rel="alternate" hreflang={code} href={absolute(href(code, route))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(href('fr', route))} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#d7e8fa" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tasshil" />
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_DZ' : 'fr_DZ'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      lang === 'ar' ? (
+        <>
+          <Font cssVariable="--font-readex" preload={[{ subset: 'arabic', weight: 600 }, { subset: 'arabic', weight: 400 }]} />
+          <Font cssVariable="--font-ruqaa" />
+        </>
+      ) : (
+        <>
+          <Font cssVariable="--font-poppins" preload={[{ weight: 600 }, { weight: 400 }]} />
+          <Font cssVariable="--font-caveat" />
+        </>
+      )
+    }
+    {route === 'home' && <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />}
+  </head>
+  <body>
+    <a class="skip" href="#contenu">{t.nav.skip}</a>
+    <div class="on-sky">
+      <Header lang={lang} route={route} />
+    </div>
+    <main id="contenu">
+      <slot />
+    </main>
+    <Footer lang={lang} message={noClosing ? undefined : message} />
+    {contactBar && <ContactBar lang={lang} message={message} />}
+  </body>
+</html>

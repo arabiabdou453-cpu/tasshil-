@@ -1,0 +1,40 @@
+---
+import HomeHero from '../../components/HomeHero.astro';
+import MessageBuilder from '../../components/MessageBuilder.astro';
+import Method from '../../components/Method.astro';
+import People from '../../components/People.astro';
+import Problems from '../../components/Problems.astro';
+import Proof from '../../components/Proof.astro';
+import Video from '../../components/Video.astro';
+import { langPaths, useText, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang).home;
+---
+
+<Base lang={lang} route="home" title={t.title} description={t.description}>
+  <HomeHero lang={lang} />
+  <Video lang={lang} />
+  <Problems lang={lang} />
+  <Proof lang={lang} />
+  <Method lang={lang} />
+  <section class="section on-mint" id="metier">
+    <div class="wrap">
+      <MessageBuilder lang={lang}>
+        <div>
+          <h2>{t.trade.title}</h2>
+          <p class="hint">{t.trade.text}</p>
+        </div>
+      </MessageBuilder>
+    </div>
+  </section>
+  <People lang={lang} title={t.people.title} text={t.people.text} more={t.people.more} />
+</Base>
+
+<style>
+  .hint {
+    margin-top: 12px;
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import Button from '../../components/Button.astro';
+import MessageBuilder from '../../components/MessageBuilder.astro';
+import PageHero from '../../components/PageHero.astro';
+import { site } from '../../config/site';
+import { langPaths, useText, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang).contact;
+---
+
+<Base lang={lang} route="contact" title={t.title} description={t.description} noClosing>
+  <PageHero title={t.h1} intro={t.intro} />
+  <section class="section">
+    <div class="wrap">
+      <MessageBuilder lang={lang} full />
+    </div>
+  </section>
+  <section class="direct on-mint">
+    <div class="wrap">
+      <h2>{t.direct}</h2>
+      <div>
+        <Button look="navy" icon="phone" href={`tel:${site.phone.e164}`}>
+          <bdi dir="ltr">{site.phone.display}</bdi>
+        </Button>
+        <Button look="outline" href={site.instagram.url}>
+          {t.instagram}{' '}<bdi dir="ltr">{site.instagram.handle}</bdi>
+        </Button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .direct {
+    padding-block: clamp(44px, 6vw, 72px);
+  }
+  .direct .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 64px;
+  }
+  .direct .wrap > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

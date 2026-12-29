@@ -1,0 +1,48 @@
+---
+/** WhatsApp and phone, always at hand at the bottom of a phone screen. */
+import { site } from '../config/site';
+import { useText, whatsappLink, type Lang } from '../i18n';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+  message: string;
+}
+const { lang, message } = Astro.props;
+const t = useText(lang);
+---
+
+<aside class="bar" aria-label={t.nav.contact}>
+  <Button class="chat" icon="chat" href={whatsappLink(message)}>{t.common.whatsapp}</Button>
+  <Button class="call" icon="phone" look="white" href={`tel:${site.phone.e164}`} aria-label={t.common.call} />
+</aside>
+
+<style>
+  .bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    gap: 10px;
+    padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+    background: var(--white);
+    border-top: 1px solid var(--line);
+  }
+  .bar :global(.button) {
+    min-height: 50px;
+    padding-block: 8px;
+  }
+  .bar :global(.chat) {
+    flex: 1;
+  }
+  .bar :global(.call) {
+    width: 56px;
+    padding-inline: 0;
+    background: var(--sky);
+  }
+  @media (min-width: 720px) {
+    .bar {
+      display: none;
+    }
+  }
+</style>

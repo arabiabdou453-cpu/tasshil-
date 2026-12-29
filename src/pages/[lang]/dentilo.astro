@@ -1,0 +1,131 @@
+---
+import Button from '../../components/Button.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import IconList from '../../components/IconList.astro';
+import PageHero from '../../components/PageHero.astro';
+import Screens from '../../components/Screens.astro';
+import { showDrafts } from '../../config/drafts';
+import { site } from '../../config/site';
+import { langPaths, useText, whatsappLink, type Lang } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const { dentilo: t, common } = useText(lang);
+const trial = whatsappLink(t.trialMessage);
+---
+
+<Base lang={lang} route="dentilo" title={t.title} description={t.description} message={t.trialMessage}>
+  <PageHero title={t.h1} intro={t.intro}>
+    <div class="actions">
+      <Button icon="chat" href={trial}>{t.trial}</Button>
+      <Button look="white" href="#ecrans">{t.see}</Button>
+    </div>
+  </PageHero>
+
+  <Screens lang={lang} title={t.moments} items={t.items} />
+
+  <section class="also on-sky">
+    <div class="wrap">
+      <h2>{t.also.title}</h2>
+      <ul class="checks">
+        {t.also.items.map((item) => <li><Icon name="check" />{item}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-violet">
+    <div class="wrap">
+      <div class="head">
+        <h2>{t.offline.title}</h2>
+        <p class="lead">{t.offline.text}</p>
+      </div>
+      <IconList items={t.offline.items} />
+    </div>
+  </section>
+
+  <section class="section on-mint">
+    <div class="wrap offer">
+      <div>
+        <h2>{t.offer.title}</h2>
+        <p>{t.offer.need}</p>
+      </div>
+      <div class="card">
+        {site.dentiloPrice && <p class="price">{site.dentiloPrice[lang]}</p>}
+        {!site.dentiloPrice && showDrafts && <p class="draft">{t.offer.priceDraft}</p>}
+        <ul class="checks">
+          {t.offer.items.map((item) => <li><Icon name="check" />{item}</li>)}
+        </ul>
+        {!site.dentiloPrice && <p>{t.offer.ask}</p>}
+        <Button icon="chat" href={trial}>{t.trial}</Button>
+      </div>
+    </div>
+  </section>
+
+  <Faq title={common.faq} items={t.faq} />
+</Base>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .also {
+    padding-block: clamp(44px, 6vw, 72px);
+  }
+  .checks {
+    display: grid;
+    gap: 14px 40px;
+  }
+  .checks li {
+    display: flex;
+    gap: 12px;
+  }
+  .checks :global(svg) {
+    margin-top: 0.3em;
+    color: var(--violet);
+  }
+  .also .checks {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    margin-top: 28px;
+    font-weight: 500;
+  }
+  .head {
+    display: grid;
+    gap: 14px;
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+  .offer {
+    display: grid;
+    align-items: center;
+    gap: 28px 64px;
+  }
+  .offer > div:first-child {
+    display: grid;
+    gap: 14px;
+  }
+  .card {
+    display: grid;
+    gap: 22px;
+    padding: clamp(22px, 3vw, 40px);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+  }
+  .price {
+    font-size: 2rem;
+    font-weight: 600;
+  }
+  @media (max-width: 599px) {
+    .actions > :global(*) {
+      flex: 1 1 100%;
+    }
+  }
+  @media (min-width: 900px) {
+    .offer {
+      grid-template-columns: 1fr 1.2fr;
+    }
+  }
+</style>

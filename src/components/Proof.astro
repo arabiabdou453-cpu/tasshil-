@@ -1,0 +1,74 @@
+---
+import { href, useText, type Lang } from '../i18n';
+import Button from './Button.astro';
+import Shot from './Shot.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useText(lang).home.proof;
+const { demo } = useText(lang).common;
+---
+
+<section class="section on-violet" id="realisation">
+  <div class="wrap grid">
+    <div class="copy">
+      <h2>{t.title}</h2>
+      <p>{t.text}</p>
+      <Button look="mint" href={href(lang, 'work')}>{t.how}</Button>
+      <a class="text-link" href={href(lang, 'dentilo')}>{t.dentist}</a>
+    </div>
+    <figure>
+      <div class="phone"><Shot name="dash-phone" lang={lang} alt={demo} sizes="90vw" /></div>
+      <div class="desk">
+        <Shot name="dash-wide" lang={lang} alt={demo} sizes="720px" widths={[720, 1080, 1440]} />
+      </div>
+      <figcaption>{demo}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    align-items: center;
+    gap: 32px 64px;
+  }
+  .grid > * {
+    min-width: 0;
+  }
+  .copy {
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+  }
+  figure :global(img) {
+    width: 100%;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 56px rgb(15 5 90 / 0.45);
+  }
+  figcaption {
+    margin-top: 14px;
+    font-size: 0.875rem;
+    color: var(--sky);
+  }
+  .desk {
+    display: none;
+  }
+  @media (max-width: 599px) {
+    .copy :global(.button) {
+      width: 100%;
+    }
+  }
+  @media (min-width: 700px) {
+    .phone {
+      display: none;
+    }
+    .desk {
+      display: block;
+    }
+  }
+  @media (min-width: 960px) {
+    .grid {
+      grid-template-columns: 1fr 1.7fr;
+    }
+  }
+</style>

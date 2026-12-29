@@ -1,0 +1,143 @@
+---
+import logo from '../assets/logo-dark.svg';
+import { href, otherLang, useText, type Lang, type RouteName } from '../i18n';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  route: RouteName;
+}
+const { lang, route } = Astro.props;
+const t = useText(lang);
+const other = otherLang(lang);
+const links: RouteName[] = ['custom', 'work', 'dentilo', 'about'];
+const label = (name: RouteName) => t.nav[name as keyof typeof t.nav];
+const current = (name: RouteName) => (name === route ? 'page' : undefined);
+---
+
+<header class="wrap">
+  <a class="logo" href={href(lang, 'home')} aria-label={t.nav.home}>
+    <img src={logo.src} width="90" height="54" alt="" />
+  </a>
+
+  <nav class="wide" aria-label={t.nav.label}>
+    {links.map((name) => <a href={href(lang, name)} aria-current={current(name)}>{label(name)}</a>)}
+  </nav>
+
+  <a class="lang" href={href(other, route)} hreflang={other} lang={other}>
+    {other === 'ar' ? 'العربية' : 'Français'}
+  </a>
+  <Button class="cta" look="navy" href={href(lang, 'contact')}>{t.common.project}</Button>
+
+  <button class="menu" type="button" popovertarget="menu" aria-label={t.nav.open}>
+    <Icon name="menu" size={22} />
+  </button>
+  <nav id="menu" popover aria-label={t.nav.label}>
+    {
+      [...links, 'contact' as const].map((name) => (
+        <a href={href(lang, name)} aria-current={current(name)}>
+          {label(name)}
+        </a>
+      ))
+    }
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    gap: 6px 26px;
+    padding-block: 18px;
+  }
+  .logo {
+    margin-inline-end: auto;
+  }
+  .logo img {
+    height: 48px;
+    width: auto;
+  }
+  nav a {
+    color: var(--navy);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  nav a[aria-current],
+  nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--violet);
+    text-decoration-thickness: 2px;
+  }
+  .wide {
+    display: none;
+    gap: 26px;
+    font-size: 0.9375rem;
+  }
+  .wide a,
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .lang {
+    color: var(--navy);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+  header :global(.cta) {
+    display: none;
+    min-height: 46px;
+    padding-block: 8px;
+    font-size: 0.9375rem;
+  }
+  .menu {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-inline-start: -14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--white);
+  }
+  #menu {
+    position: fixed;
+    inset: 82px var(--gutter) auto;
+    width: auto;
+    margin: 0;
+    padding: 8px 22px;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: 0 24px 60px rgb(41 43 58 / 0.28);
+  }
+  #menu::backdrop {
+    background: rgb(41 43 58 / 0.35);
+  }
+  #menu a {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    font-size: 1.125rem;
+  }
+  #menu a + a {
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 1000px) {
+    .wide {
+      display: flex;
+    }
+    header :global(.cta) {
+      display: inline-flex;
+    }
+    .menu,
+    #menu {
+      display: none;
+    }
+    .logo img {
+      height: 54px;
+    }
+  }
+</style>

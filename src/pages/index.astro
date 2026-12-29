@@ -1,0 +1,20 @@
+---
+/** Vercel redirects "/" before this page is reached (see vercel.json). This is the fallback elsewhere. */
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tasshil</title>
+    <meta name="robots" content="noindex" />
+    <script is:inline>
+      location.replace(navigator.language.toLowerCase().startsWith('ar') ? '/ar' : '/fr');
+    </script>
+    <meta http-equiv="refresh" content="1; url=/fr" />
+  </head>
+  <body>
+    <a href="/fr">Français</a>{' '}<a href="/ar" lang="ar">العربية</a>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+---
+interface Props {
+  title: string;
+  intro?: string;
+}
+const { title, intro } = Astro.props;
+---
+
+<section class="on-sky">
+  <div class="wrap">
+    <h1>{title}</h1>
+    {intro && <p class="lead">{intro}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: clamp(28px, 5vw, 64px) clamp(44px, 7vw, 88px);
+  }
+  h1 {
+    max-width: 15em;
+    font-size: clamp(2.25rem, 4.6vw, 3.625rem);
+  }
+  .lead {
+    margin-top: 20px;
+  }
+</style>

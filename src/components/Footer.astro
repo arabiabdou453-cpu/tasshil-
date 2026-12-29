@@ -1,0 +1,142 @@
+---
+import logo from '../assets/logo-light.svg';
+import { site } from '../config/site';
+import { href, useText, whatsappLink, type Lang, type RouteName } from '../i18n';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+  /** WhatsApp text of the final call to action. Leave out to hide that block. */
+  message?: string;
+}
+const { lang, message } = Astro.props;
+const t = useText(lang);
+const main: RouteName[] = ['custom', 'work', 'dentilo', 'about', 'contact'];
+const small: RouteName[] = ['legal', 'privacy'];
+const label = (name: RouteName) => t.nav[name as keyof typeof t.nav];
+---
+
+<footer class="on-navy">
+  <div class="wrap">
+    {
+      message && (
+        <section class="closing">
+          <div>
+            <h2>{t.closing.title}</h2>
+            <p class="lead">{t.closing.text}</p>
+          </div>
+          <div class="actions">
+            <Button look="mint" icon="chat" href={whatsappLink(message)}>
+              {t.common.whatsapp}
+            </Button>
+            <Button look="outline" icon="phone" href={`tel:${site.phone.e164}`}>
+              <bdi dir="ltr">{site.phone.display}</bdi>
+            </Button>
+          </div>
+        </section>
+      )
+    }
+    <div class="links">
+      <div>
+        <img src={logo.src} width="87" height="52" alt="Tasshil" loading="lazy" />
+        <p>{t.common.tagline}</p>
+      </div>
+      <ul>
+        {main.map((name) => <li><a href={href(lang, name)}>{label(name)}</a></li>)}
+        <li><a href={site.instagram.url}>{t.contact.instagram}</a></li>
+      </ul>
+    </div>
+    <ul class="small">
+      {small.map((name) => <li><a href={href(lang, name)}>{label(name)}</a></li>)}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding-block: var(--section) 28px;
+  }
+  .closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 28px 64px;
+    padding-bottom: clamp(52px, 8vw, 96px);
+    margin-bottom: 32px;
+    border-bottom: 1px solid #5b5f78;
+  }
+  .closing > div:first-child {
+    flex: 1 1 420px;
+  }
+  .closing h2 {
+    font-size: clamp(2.125rem, 5vw, 3.75rem);
+    max-width: 11em;
+  }
+  .closing p {
+    margin-top: 14px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 28px 64px;
+  }
+  .links p {
+    margin-top: 14px;
+    font-size: 0.9375rem;
+    color: var(--sky);
+  }
+  .links ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    gap: 0 40px;
+  }
+  .small {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin-top: 20px;
+  }
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--white);
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  li a:hover {
+    text-decoration: underline;
+  }
+  .small a {
+    color: var(--sky);
+    font-size: 0.875rem;
+    text-decoration: underline;
+  }
+  @media (max-width: 599px) {
+    .actions,
+    .links ul {
+      width: 100%;
+    }
+    .actions :global(.button) {
+      flex: 1 1 100%;
+    }
+    .links ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 16px;
+    }
+  }
+  @media (min-width: 1000px) {
+    .links ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 32px;
+    }
+  }
+</style>

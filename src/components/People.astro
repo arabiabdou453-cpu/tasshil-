@@ -1,0 +1,75 @@
+---
+/** Photo and presentation of the team. Placeholder in previews, hidden in production until it is ready. */
+import { showDrafts } from '../config/drafts';
+import { site } from '../config/site';
+import { href, useText, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  text?: string;
+  more?: string;
+}
+const { lang, title, text, more } = Astro.props;
+const t = useText(lang);
+const team = site.team;
+---
+
+{
+  (team || showDrafts) && (
+    <section class="section on-sky">
+      <div class="wrap grid">
+        {team ? (
+          <img src={team.photo} alt={team.alt[lang]} loading="lazy" />
+        ) : (
+          <div class="photo">{t.about.team.photo}</div>
+        )}
+        <div class="copy">
+          <h2>{title}</h2>
+          {text && <p class="strong">{text}</p>}
+          {team ? <p>{team.text[lang]}</p> : <p class="draft">{t.common.draft} : {t.about.team.draft}</p>}
+          {more && (
+            <a class="text-link" href={href(lang, 'about')}>
+              {more}
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .grid {
+    display: grid;
+    align-items: center;
+    gap: 32px 64px;
+  }
+  .photo,
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  .photo {
+    display: grid;
+    place-items: center;
+    background: var(--sky-deep);
+    color: #33405a;
+  }
+  .copy {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+  }
+  .strong {
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 500;
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

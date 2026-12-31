@@ -240,10 +240,11 @@ void main(){
     vec3 col = vec3(0.0); float ink_ = 0.0; vec3 r = refract(rd, n, 1.0 / 1.32);
     // how much glass the light crosses: thin drops stay pale, the icon turns deep violet
     float th = 0.0, s = 0.05; for (int i = 0; i < 13; i++) { float e = -map(p + r * s); if (e < 0.0) { th = max(s + e, 0.02); break; } float g = max(e * 1.1, 0.035); s += g; th = s; }
+    th = smin(th, 0.62, 0.14); // a drop passing behind must not leave a dark band
     vec3 sigma = -log(uViolet / uCool + vec3(0.03, 0.05, 0.0)) * vec3(2.0, 2.35, 1.0);
     vec3 bg = mix(uCool, vec3(1.0), 0.45 + 0.3 * clamp(p.y, -1.0, 1.0));
     vec3 exitN = nor(p + r * max(s - 0.03, 0.02)); // light gathered at the back of the drop
-    bg += pow(max(dot(refract(r, -exitN, 1.32) + r * 0.2, normalize(vec3(0.35, -0.75, -0.5))), 0.0), 3.0) * mix(vec3(0.5), uMint, 0.6) * 0.7;
+    bg += pow(max(dot(refract(r, -exitN, 1.32) + r * 0.2, normalize(vec3(0.35, -0.75, -0.5))), 0.0), 3.0) * mix(vec3(0.5), uMint, 0.6) * 0.7 * smoothstep(0.5, 0.25, th);
     vec3 thru = bg * exp(-sigma * th * 0.8) + uViolet * 0.12 * smoothstep(0.1, 0.5, th) * (0.6 + 0.5 * p.y);
     thru = mix(thru, thru * vec3(0.92, 0.9, 0.86), smoothstep(0.4, -0.9, p.y));
     // the symbol stands in the middle of the icon and is seen through the moving glass, each colour bent a little differently

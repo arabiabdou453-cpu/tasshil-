@@ -192,15 +192,28 @@ const DROPS = 6;
 const FRAG = (steps) => `#version 300 es
 precision highp float; precision highp sampler2DArray;
 out vec4 o;
-uniform vec2 uRes; uniform float uUnit, uT, uSize, uFrom, uTo, uMorph, uGoo, uFade; uniform vec4 uDrop[${DROPS}]; uniform mat3 uRot; uniform vec2 uKey;
+uniform vec2 uRes; uniform float uUnit, uT, uSize, uFrom, uTo, uMorph, uGoo, uFade; uniform vec4 uDrop[${DROPS}]; uniform mat3 uRot; uniform vec2 uKey; uniform float uTooth;
 uniform sampler2DArray uSdf; uniform vec3 uCool, uViolet, uMint;
 const float F = 3.7, CAM = 6.0, K = 0.5 * ${BOX} / 0.5;
 
 float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * h * k / 6.0; }
+float cone(vec2 p, vec2 a, vec2 b, float ra, float rb){ // a bar with round ends of two sizes: one root
+  vec2 u = b - a; float l = length(u); u /= l; vec2 q = p - a; q = vec2(abs(q.x * u.y - q.y * u.x), dot(q, u));
+  float s = (ra - rb) / l, c = sqrt(1.0 - s * s), k = dot(q, vec2(-s, c));
+  return k < 0.0 ? length(q) - ra : k > c * l ? length(q - vec2(0.0, l)) - rb : dot(q, vec2(c, s)) - ra;
+}
+float tooth(vec2 p){ // a molar seen from the side: two cusps, a waist, two roots
+  p.x = abs(p.x); vec2 c = abs(p - vec2(0.0, 0.2)) - vec2(0.44, 0.24);
+  float crown = length(max(c, 0.0)) + min(max(c.x, c.y), 0.0) - 0.34;
+  float d = smin(crown, length(p - vec2(0.42, 0.49)) - 0.39, 0.12);
+  return smin(d, cone(p, vec2(0.41, -0.15), vec2(0.4, -0.76), 0.31, 0.17), 0.2);
+}
 float body(vec3 p){
-  vec3 q = p * uRot; q /= uSize; // the icon: a soft slab
-  vec2 c = abs(q.xy) - vec2(0.46); float e = length(max(c, 0.0)) + min(max(c.x, c.y), 0.0) - 0.32;
-  vec2 w = vec2(e + 0.15, abs(q.z) - 0.1); return (min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - 0.15) * uSize;
+  vec3 q = p * uRot; q /= uSize; float e = 0.0, f = 0.0; // the icon: a soft slab
+  if (uTooth < 1.0) { vec2 c = abs(q.xy) - vec2(0.46); e = length(max(c, 0.0)) + min(max(c.x, c.y), 0.0) - 0.32; }
+  if (uTooth > 0.0) { f = tooth(q.xy); }
+  e = mix(e, f, uTooth); float b = mix(0.15, 0.24, uTooth);
+  vec2 w = vec2(e + b, abs(q.z) - mix(0.1, 0.06, uTooth)); return (min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - b) * uSize;
 }
 float map(vec3 p){
   float d = body(p);
@@ -235,7 +248,7 @@ void main(){
     thru = mix(thru, thru * vec3(0.92, 0.9, 0.86), smoothstep(0.4, -0.9, p.y));
     // the symbol stands in the middle of the icon and is seen through the moving glass, each colour bent a little differently
     for (int k = 0; k < 3; k++) {
-      vec3 rk = refract(rd, n, 1.0 / (1.25 + 0.05 * float(k))); vec3 a = p * uRot / uSize, b = rk * uRot; float h = -a.z / min(b.z, -0.05); vec2 g = a.xy + b.xy * h;
+      vec3 rk = refract(rd, n, 1.0 / (1.25 + 0.05 * float(k))); vec3 a = p * uRot / uSize, b = rk * uRot; float h = -a.z / min(b.z, -0.05); vec2 g = (a.xy + b.xy * h - vec2(0.0, 0.22 * uTooth)) / mix(1.0, 0.9, uTooth);
       float gd = glyph(g), ink = smoothstep(px * 1.6, -px * 1.6, gd) * step(length(max(abs(g) - 0.52, 0.0)), 0.2) * uFade, soft_ = smoothstep(0.09, -0.02, glyph(g + vec2(0.02, 0.035))) * step(max(abs(g.x), abs(g.y)), 0.6);
       ink_ = ink; col[k] = mix(thru[k] * (1.0 - 0.3 * soft_), mix(uCool, vec3(1.0), 0.65)[k], ink * 0.97);
     }
@@ -254,23 +267,27 @@ void main(){
 }`;
 const rot = (a, b) => { const c = Math.cos(a), s = Math.sin(a), d = Math.cos(b), e = Math.sin(b); return [d, s * e, -c * e, 0, c, s, e, -s * d, c * d]; };
 
-function mountLiving(wrap, options) {
+/** shape: "tile" is the real Dentilo icon, "tooth" is a tooth, "both" lands as the icon, then melts into the tooth; a click switches it. */
+function mountLiving(wrap, { shape = "tile", ...options }) {
   const phone = !matchMedia("(pointer: fine)").matches;
-  return mount(wrap, { ...options, scale: phone ? 1.5 : 2 }, (gl, sdfs) => {
-    const prog = program(gl, QUAD, FRAG(phone ? 34 : 48)), draw = quad(gl);
+  return mount(wrap, { ...options, scale: 2 }, (gl, sdfs) => {
+    const prog = program(gl, QUAD, FRAG(phone ? 40 : 48)), draw = quad(gl);
     sdfTexture(gl, sdfs);
     const orbit = [[1.13, 0.17, 0.5, 0.2, 0.3], [1.02, 0.12, -0.7, 2.4, 1.1], [1.2, 0.1, 0.62, 4.1, -0.6], [0.96, 0.21, 0.36, 5.2, -0.25], [1.08, 0.08, -0.95, 1.2, 0.8]];
-    let burst = 0, bv = 0, from = 0, to = 0, m = 1, kx = 0, ky = 0, cx = 0, cy = 0, cr = 0, cvx = 0, cvy = 0, gulp = 9, wob = 0, wv = 0;
+    let burst = 0, bv = 0, from = 0, to = 0, m = 1, kx = 0, ky = 0, cx = 0, cy = 0, cr = 0, cvx = 0, cvy = 0, gulp = 9, wob = 0, wv = 0, goal = shape === "tooth" ? 1 : 0, form = goal, turned = false;
+    const turn = (g) => { goal = g; turned = true; gulp = 0; };
     return {
-      tap() { bv = 7; wv += 2.6; },
+      tap() { if (shape === "both") turn(1 - goal); else { bv = 7; wv += 2.6; } },
       show(i, s) { if (i === to) return; from = to; to = i; m = s.still ? 1 : 0; gulp = 0; },
-      replay() { burst = bv = 0; from = to = 0; m = 1; gulp = 9; },
+      replay() { burst = bv = 0; from = to = 0; m = 1; gulp = 9; turned = false; goal = form = shape === "tooth" ? 1 : 0; },
       step(s) {
         const dt = s.dt, inn = s.still ? 1 : smooth(0.15, 1.2, s.t);
         bv += (-burst * 34 - bv * 5.5) * dt; burst += bv * dt;
         wv += (-wob * 90 - wv * 5) * dt; wob += wv * dt;
         const was = gulp; gulp += dt; if (was < 0.42 && gulp >= 0.42) wv += 1.8;
         m = Math.min(1, m + dt / 0.75);
+        if (shape === "both" && !turned && s.t > 2.6) turn(1);
+        if (s.still) form = goal; else if (gulp > 0.2) form += Math.max(-dt / 0.6, Math.min(dt / 0.6, goal - form));
         const e = ease(dt, 5); kx += ((s.over ? s.x : 0) - kx) * e; ky += ((s.over ? s.y : 0) - ky) * e;
         // the pointer's drop hangs on a soft spring, so it swings and stretches the glass
         const z = 6 / 3.7, lx = (s.w / 2 / s.unit) * z * 0.86 - 0.24, ly = (s.h / 2 / s.unit) * z * 0.86 - 0.24, gx = Math.max(-lx, Math.min(lx, s.x * z)), gy = Math.max(-ly, Math.min(ly, s.y * z));
@@ -280,12 +297,12 @@ function mountLiving(wrap, options) {
         const list = [], pull = gulp < 0.9 ? Math.sin(Math.min(1, gulp / 0.9) * Math.PI) : 0;
         orbit.forEach(([r, size, w, ph, tilt], i) => {
           const a = ph + s.t * w * (s.still ? 0 : 1) * 0.8, breathe = 1 + 0.16 * Math.sin((s.still ? 0 : s.t) * 0.7 + ph * 2);
-          const R = Math.min(1.36, r * breathe * (1 - 0.78 * pull) * mix(0.12, 1, inn) * (1 + Math.max(-0.7, burst * 0.75)));
+          const R = Math.min(1.36, r * mix(1, 1.13, form) * breathe * (1 - 0.78 * pull) * mix(0.12, 1, inn) * (1 + Math.max(-0.7, burst * 0.75)));
           list.push(Math.cos(a) * R, Math.sin(a) * R * 0.86, Math.sin(a * 1.0 + tilt) * 0.42, size * (0.4 + 0.6 * inn) * (1 + 0.25 * Math.max(0, burst)));
         });
         list.push(cx, cy, 0.28, cr);
         const size = (s.still ? 1 : 1 - Math.exp(-5.5 * s.t) * Math.cos(7 * s.t)) * (1 + wob * 0.55), breathe = s.still ? 0 : 1;
-        prog.use({ uRes: [s.w, s.h], uUnit: s.unit, uT: s.still ? 0 : s.t, uSize: Math.max(0.03, size), uKey: [kx, ky], uFrom: from, uTo: to, uMorph: smooth(0.25, 0.95, m), uGoo: 0.62, uFade: s.still ? 1 : smooth(0, 0.15, s.t),
+        prog.use({ uRes: [s.w, s.h], uUnit: s.unit, uT: s.still ? 0 : s.t, uSize: Math.max(0.03, size), uKey: [kx, ky], uFrom: from, uTo: to, uMorph: smooth(0.25, 0.95, m), uGoo: mix(0.62, 0.4, form), uTooth: smooth(0, 1, form), uFade: s.still ? 1 : smooth(0, 0.15, s.t),
           uRot: rot(-ky * 0.3 + breathe * 0.05 * Math.sin(s.t * 0.8), kx * 0.38 + breathe * 0.09 * Math.sin(s.t * 0.55)), uDrop: { vec4s: list }, uCool: COL.cool, uViolet: COL.violet, uMint: COL.mint });
         draw();
       },
@@ -313,7 +330,7 @@ const CSS = `
  * @framerIntrinsicWidth 574
  * @framerIntrinsicHeight 582
  */
-export default function LivingGlass({ label = "Dentilo est disponible", link, still, alt = "Icône Dentilo en verre", style }) {
+export default function LivingGlass({ shape = "both", label = "Dentilo est disponible", link, still, alt = "Icône Dentilo en verre", style }) {
     const box = React.useRef(null)
     const target = RenderTarget.current()
     const isStatic = target === RenderTarget.canvas || target === RenderTarget.export || target === RenderTarget.thumbnail
@@ -324,6 +341,7 @@ export default function LivingGlass({ label = "Dentilo est disponible", link, st
         if (isStatic || !box.current) return
         const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         const live = mountLiving(box.current, {
+            shape,
             glyphs: GLYPHS,
             still: calm,
             onLanded: () => setLanded(true),
@@ -332,7 +350,7 @@ export default function LivingGlass({ label = "Dentilo est disponible", link, st
         const pick = (e) => live?.show(e.detail || 0)
         window.addEventListener("tasshil-glyph", pick)
         return () => { window.removeEventListener("tasshil-glyph", pick); live?.dispose() }
-    }, [isStatic])
+    }, [isStatic, shape])
 
     const showStill = isStatic || failed
     return (
@@ -356,6 +374,7 @@ export default function LivingGlass({ label = "Dentilo est disponible", link, st
 }
 
 addPropertyControls(LivingGlass, {
+    shape: { type: ControlType.Enum, title: "Shape", options: ["both", "tooth", "tile"], optionTitles: ["Icon to tooth", "Tooth", "Icon"], defaultValue: "both" },
     label: { type: ControlType.String, title: "Label", defaultValue: "Dentilo est disponible" },
     link: { type: ControlType.Link, title: "Link" },
     still: { type: ControlType.ResponsiveImage, title: "Still image" },

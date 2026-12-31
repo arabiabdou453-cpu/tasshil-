@@ -4,7 +4,7 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
 // Living glass for the Tasshil hero: drops of glass circle the Dentilo icon, one follows the pointer, and they melt together.
 // Original code (WebGL2, no library). Starting idea: "Iridescent Raymarched Glass Metaballs" on 21st.dev.
-// The four words of the hero list talk to it through the overrides in LivingGlassWords.tsx (window event "tasshil-glyph").
+// The four words of the hero list talk to it through the override in LivingGlassWords.tsx (window event "tasshil-glyph").
 
 const icon = (path, attrs = 'fill-rule="evenodd"') => `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64"><path fill="#fff" ${attrs} d="${path}"/></svg>`
 const GLYPHS = [
@@ -167,7 +167,7 @@ function mount(wrap, { glyphs, scale = 2, still = false, onLanded, onFail }, mak
   const ac = new AbortController(), opt = { signal: ac.signal };
   window.addEventListener("pointermove", (e) => {
     const b = wrap.getBoundingClientRect();
-    if (!s.down && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom || e.target.closest?.(".tlg-word"))) { s.over = false; return; }
+    if (!s.down && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom || e.target.closest?.(".tlg-words"))) { s.over = false; return; }
     const [x, y] = at(e);
     if (!s.over) { s.x = x; s.y = y; }
     if (s.down) { dragX += x - nx; dragY += y - ny; moved += Math.abs(x - nx) + Math.abs(y - ny); }
@@ -301,10 +301,9 @@ const CSS = `
 .tlg-pill:hover svg{transform:translateX(4px)}
 .tlg-pill:focus-visible{outline:3px solid #3B1EFF;outline-offset:-6px}
 @keyframes tlgPing{0%{box-shadow:0 0 0 0 rgba(93,249,192,.6)}70%,100%{box-shadow:0 0 0 7px rgba(93,249,192,0)}}
-.tlg-word{cursor:pointer}
-.tlg-word *{transition:color .2s}
-.tlg-word[data-on="true"] *{color:#3B1EFF!important}
-@media(hover:hover){.tlg-word:hover *{color:#3B1EFF!important}}
+.tlg-words p{cursor:pointer}
+.tlg-words p,.tlg-words p *{transition:color .2s}
+.tlg-words p[data-on],.tlg-words p[data-on] *{color:#3B1EFF!important}
 @media(prefers-reduced-motion:reduce){.tlg-pill i{animation:none}.tlg-pill,.tlg-pill svg{transition:none}}`
 
 /**

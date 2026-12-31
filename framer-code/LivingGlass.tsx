@@ -295,11 +295,12 @@ function mountLiving(wrap, { shape = "tile", ...options }) {
         cvx += ((gx - cx) * 60 - cvx * 9) * dt; cvy += ((gy - cy) * 60 - cvy * 9) * dt; cx += cvx * dt; cy += cvy * dt;
         cr += ((s.over && !s.still ? (s.down ? 0.34 : 0.24) : 0) - cr) * ease(dt, 6);
         if (cr < 0.01) { cx = gx; cy = gy; cvx = cvy = 0; }
+        const near = wrap.clientWidth < 400 ? 0.66 : 1; // on a phone the word list sits close on the left
         const list = [], pull = gulp < 0.9 ? Math.sin(Math.min(1, gulp / 0.9) * Math.PI) : 0;
         orbit.forEach(([r, size, w, ph, tilt], i) => {
           const a = ph + s.t * w * (s.still ? 0 : 1) * 0.8, breathe = 1 + 0.16 * Math.sin((s.still ? 0 : s.t) * 0.7 + ph * 2);
           const R = Math.min(1.36, r * mix(1, 1.13, form) * breathe * (1 - 0.78 * pull) * mix(0.12, 1, inn) * (1 + Math.max(-0.7, burst * 0.75)));
-          list.push(Math.cos(a) * R, Math.sin(a) * R * 0.86, Math.sin(a * 1.0 + tilt) * 0.42, size * (0.4 + 0.6 * inn) * (1 + 0.25 * Math.max(0, burst)));
+          list.push(Math.cos(a) * R * (Math.cos(a) < 0 ? near : 1), Math.sin(a) * R * 0.86, Math.sin(a * 1.0 + tilt) * 0.42, size * (0.4 + 0.6 * inn) * (1 + 0.25 * Math.max(0, burst)));
         });
         list.push(cx, cy, 0.28, cr);
         const size = (s.still ? 1 : 1 - Math.exp(-5.5 * s.t) * Math.cos(7 * s.t)) * (1 + wob * 0.55), breathe = s.still ? 0 : 1;
